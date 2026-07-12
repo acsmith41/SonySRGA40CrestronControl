@@ -1,0 +1,419 @@
+#CATEGORY "46" "Sony SRG-A40"
+#ENABLE_TRACE
+/*
+Programmer: Alan Smith
+System: 4-series 2025-10-07
+
+License: MIT
+*/
+
+#HELP_BEGIN
+See included ReadMe.txt for details.
+
+Any changes here might affect the included SonySRGA40HttpInterface SIMPL# module.
+
+#HELP_END
+
+#User_SimplSharp_Library "SonySRGA40HttpInterface"
+
+/******************** I/O **************************/
+DIGITAL_INPUT timed_query, power_on, power_standby, power_reboot, autoframe_on, autoframe_off, multitracking_on, multitracking_off,
+	frame_face, frame_body, frame_full, _SKIP_, pan_left, pan_right, tilt_up, tilt_down, up_left, up_right, down_right, down_left,
+	zoom_in, zoom_out, _SKIP_, home, privacy, preset_recall[5], preset_store[5], _SKIP_, multitrack[8];
+
+STRING_INPUT _SKIP_, ip$[16], user$[32], password$[32];
+
+DIGITAL_OUTPUT _SKIP_, power_fb, _SKIP_, _SKIP_, autoframe_fb, _SKIP_, multitracking_fb, _SKIP_, frame_face_fb, frame_body_fb, frame_full_fb,
+	_SKIP_, pan_left_fb, pan_right_fb, tilt_up_fb, tilt_down_fb, up_left_fb, up_right_fb, down_right_fb, down_left_fb, zoom_in_fb, zoom_out_fb, _SKIP_, 
+	home_fb, privacy_fb, preset_recall_fb[5], preset_store_fb[5], _SKIP_, multitrack_fb[8];
+
+
+/******************** Structures *************/
+
+SRGA40 mySRGA40;
+
+/******************** Global Variables *************/
+
+
+/******************** Functions ********************/
+
+/******************** Event Handlers ***************/
+PUSH timed_query
+{
+	mySRGA40.queryPower();
+	mySRGA40.queryFraming();
+}
+
+PUSH power_on
+{
+	mySRGA40.powerOn();
+	power_fb = 1;
+}
+
+PUSH power_standby
+{
+	mySRGA40.powerStandby();
+	power_fb = 0;
+}
+
+PUSH power_reboot
+{
+	mySRGA40.powerReboot();
+	power_fb = 1;
+}
+
+PUSH autoframe_on
+{
+	mySRGA40.autoframeOn();
+	autoframe_fb = 1;
+}
+
+PUSH autoframe_off
+{
+	mySRGA40.autoframeOff();
+	autoframe_fb = 0;
+}
+
+
+PUSH multitracking_on
+{
+	mySRGA40.multitrackingOn();
+	multitracking_fb = 1;
+}
+
+PUSH multitracking_off
+{
+	mySRGA40.multitrackingOff();
+	multitracking_fb = 0;
+}
+
+PUSH multitrack
+{
+	integer i, x;
+	i = GetLastModifiedArrayIndex();
+
+	mySRGA40.multiTrack(i);
+
+	for (x = 2 to 8)
+	{
+    	if (x = i)
+		{
+        	multitrack_fb[x] = 1;
+		}
+		else
+		{
+        	multitrack_fb[x] = 0;
+		}
+	}
+}
+
+PUSH frame_face
+{
+	mySRGA40.framing(1);
+	frame_face_fb = 1;
+	frame_body_fb = 0;
+	frame_full_fb = 0;
+}
+
+PUSH frame_body
+{
+	mySRGA40.framing(2);
+	frame_face_fb = 0;
+	frame_body_fb = 1;
+	frame_full_fb = 0;
+}
+
+PUSH frame_full
+{
+	mySRGA40.framing(3);
+	frame_face_fb = 0;
+	frame_body_fb = 0;
+	frame_full_fb = 1;
+}
+
+PUSH pan_left
+{
+	mySRGA40.panLeft();
+	pan_left_fb = 1;
+}
+
+RELEASE pan_left
+{
+	mySRGA40.pantiltStop();
+	pan_left_fb = 0;
+}
+
+PUSH pan_right
+{
+	mySRGA40.panRight();
+	pan_right_fb = 1;
+}
+
+RELEASE pan_right
+{
+	mySRGA40.pantiltStop();
+	pan_right_fb = 0;
+}
+
+PUSH tilt_up
+{
+	mySRGA40.tiltUp();
+	tilt_up_fb = 1;
+}
+
+RELEASE tilt_up
+{
+	mySRGA40.pantiltStop();
+	tilt_up_fb = 0;
+}
+
+PUSH tilt_down
+{
+	mySRGA40.tiltDown();
+	tilt_down_fb = 1;
+}
+
+RELEASE tilt_down
+{
+	mySRGA40.pantiltStop();
+	tilt_down_fb = 0;
+}
+
+PUSH up_left
+{
+	mySRGA40.upLeft();
+	up_left_fb = 1;
+}
+
+RELEASE up_left
+{
+	mySRGA40.pantiltStop();
+	up_left_fb = 0;
+}
+
+PUSH up_right
+{
+	mySRGA40.upRight();
+	up_right_fb = 1;
+}
+
+RELEASE up_right
+{
+	mySRGA40.pantiltStop();
+	up_right_fb = 0;
+}
+
+PUSH down_right
+{
+	mySRGA40.downRight();
+	down_right_fb = 1;
+}
+
+RELEASE down_right
+{
+	mySRGA40.pantiltStop();
+	down_right_fb = 0;
+}
+
+PUSH down_left
+{
+	mySRGA40.downLeft();
+	down_left_fb = 1;
+}
+
+RELEASE down_left
+{
+	mySRGA40.pantiltStop();
+	down_left_fb = 0;
+}
+
+PUSH zoom_in
+{
+	mySRGA40.zoomIn();
+	zoom_out_fb = 1;
+}
+
+RELEASE zoom_in
+{
+	mySRGA40.zoomStop();
+	zoom_out_fb = 0;
+}
+
+PUSH zoom_out
+{
+	mySRGA40.zoomOut();
+	zoom_out_fb = 1;
+}
+
+RELEASE zoom_out
+{
+	mySRGA40.zoomStop();
+	zoom_out_fb = 0;
+}
+
+PUSH preset_recall
+{
+	integer i;
+	i = GetLastModifiedArrayIndex();
+
+	mySRGA40.presetRecall(i);
+}
+
+PUSH preset_store
+{
+	integer i;
+	i = GetLastModifiedArrayIndex();
+
+	mySRGA40.presetStore(i);
+}
+
+PUSH home
+{
+	mySRGA40.homeFunc();
+	home_fb = 1;
+}
+
+RELEASE home
+{
+	home_fb = 0;
+}
+
+PUSH privacy
+{
+	mySRGA40.privacyFunc();
+	privacy_fb = 1;
+}
+
+RELEASE privacy
+{
+	privacy_fb = 0;
+}
+
+CHANGE ip$
+{
+	mySRGA40.ip = ip$;
+}
+
+CHANGE user$
+{
+	mySRGA40.user = user$;
+}
+
+CHANGE password$
+{
+	mySRGA40.password = password$;
+}
+
+
+/******************** Callbacks and Delegates ***************/
+
+CALLBACK FUNCTION updateFb(integer i)
+{
+	autoframe_fb = mySRGA40.autoframe_state;
+	multitracking_fb = mySRGA40.multitracking_state;
+
+	switch (mySRGA40.multitrack_num_state)
+	{
+    	case(2):
+		{
+        	multitrack_fb[2] = 1;
+			multitrack_fb[3] = 0;
+			multitrack_fb[4] = 0;
+			multitrack_fb[5] = 0;
+			multitrack_fb[6] = 0;
+			multitrack_fb[7] = 0;
+			multitrack_fb[8] = 0;
+		}
+
+		case(3):
+		{
+        	multitrack_fb[2] = 0;
+			multitrack_fb[3] = 1;
+			multitrack_fb[4] = 0;
+			multitrack_fb[5] = 0;
+			multitrack_fb[6] = 0;
+			multitrack_fb[7] = 0;
+			multitrack_fb[8] = 0;
+		}
+
+		case(4):
+		{
+        	multitrack_fb[2] = 0;
+			multitrack_fb[3] = 0;
+			multitrack_fb[4] = 1;
+			multitrack_fb[5] = 0;
+			multitrack_fb[6] = 0;
+			multitrack_fb[7] = 0;
+			multitrack_fb[8] = 0;
+		}
+
+		case(5):
+		{
+        	multitrack_fb[2] = 0;
+			multitrack_fb[3] = 0;
+			multitrack_fb[4] = 0;
+			multitrack_fb[5] = 1;
+			multitrack_fb[6] = 0;
+			multitrack_fb[7] = 0;
+			multitrack_fb[8] = 0;
+		}
+
+		case(6):
+		{
+        	multitrack_fb[2] = 0;
+			multitrack_fb[3] = 0;
+			multitrack_fb[4] = 0;
+			multitrack_fb[5] = 0;
+			multitrack_fb[6] = 1;
+			multitrack_fb[7] = 0;
+			multitrack_fb[8] = 0;
+		}
+
+		case(7):
+		{
+        	multitrack_fb[2] = 0;
+			multitrack_fb[3] = 0;
+			multitrack_fb[4] = 0;
+			multitrack_fb[5] = 0;
+			multitrack_fb[6] = 0;
+			multitrack_fb[7] = 1;
+			multitrack_fb[8] = 0;
+		}
+
+		case(8):
+		{
+        	multitrack_fb[2] = 0;
+			multitrack_fb[3] = 0;
+			multitrack_fb[4] = 0;
+			multitrack_fb[5] = 0;
+			multitrack_fb[6] = 0;
+			multitrack_fb[7] = 0;
+			multitrack_fb[8] = 1;
+		}
+
+		default:
+		{
+        	multitrack_fb[2] = 0;
+			multitrack_fb[3] = 0;
+			multitrack_fb[4] = 0;
+			multitrack_fb[5] = 0;
+			multitrack_fb[6] = 0;
+			multitrack_fb[7] = 0;
+			multitrack_fb[8] = 0;
+		}
+	}
+}
+
+/******************** Function Main ****************/
+
+FUNCTION Main()
+{
+	RegisterDelegate(mySRGA40, SRGA40Delegate, updateFb);
+
+	mySRGA40.ip = ip$;
+	mySRGA40.user = user$;
+	mySRGA40.password = password$;
+
+	mySRGA40.queryPower();
+	mySRGA40.queryFraming();
+}
