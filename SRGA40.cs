@@ -311,7 +311,7 @@ namespace SonySRGA40HttpInterface
             }
             else
             {
-                CrestronConsole.PrintLine("sendCommand else branch");
+                CrestronConsole.PrintLine("Err-rar: sendCommand argument cmd is null");
                 r = "";
             }
 
